@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Motor de Detección de Plagio y Autocompletado C++ | Tema 3.b</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header>
+        <div class="container">
+            <span class="badge">SW305 - Algoritmos Avanzados | Grupo 3 - Tema 3.b</span>
+            <h1>Detector de Plagio y Autocompletado C++</h1>
+            <p>Implementación interactiva de <strong>Tries</strong>, <strong>Árboles Ternarios de Búsqueda (TST)</strong> y <strong>Árboles de Sufijos (Suffix Trees)</strong></p>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- Sección 1: Autocompletado con Trie y TST -->
+        <section class="card">
+            <h2>1. Autocompletado de Sintaxis e Identificadores (Trie vs. TST)</h2>
+            <p class="subtitle">Indexa palabras reservadas e identificadores extraídos de ambos códigos fuente en C++ y compara el consumo de memoria.</p>
+            
+            <div class="controls">
+                <input type="text" id="prefijoInput" placeholder="Escribe un prefijo (ej. res, con, cal, int)..." autocomplete="off">
+                <button id="btnIndexar" class="btn-secondary">Re-indexar Códigos</button>
+            </div>
+
+            <div class="grid-2">
+                <div class="panel">
+                    <h3>Sugerencias de Autocompletado</h3>
+                    <ul id="listaSugerencias" class="suggestions-list">
+                        <li class="empty">Escribe un prefijo arriba para buscar...</li>
+                    </ul>
+                </div>
+
+                <div class="panel">
+                    <h3>Comparativa de Memoria y Nodos</h3>
+                    <table class="metrics-table">
+                        <thead>
+                            <tr>
+                                <th>Métrica</th>
+                                <th>Trie (63 ptrs)</th>
+                                <th>TST (3 ptrs)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Tokens Indexados</td>
+                                <td id="trieTokens">0</td>
+                                <td id="tstTokens">0</td>
+                            </tr>
+                            <tr>
+                                <td>Nodos Creados</td>
+                                <td id="trieNodos">0</td>
+                                <td id="tstNodos">0</td>
+                            </tr>
+                            <tr>
+                                <td>Memoria Estimada (Bytes)</td>
+                                <td id="trieMem">0 B</td>
+                                <td id="tstMem">0 B</td>
+                            </tr>
+                            <tr>
+                                <td>Tiempo Búsqueda</td>
+                                <td id="trieTiempo">0.00 ms</td>
+                                <td id="tstTiempo">0.00 ms</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sección 2: Detección de Plagio con Suffix Tree -->
+        <section class="card">
+            <h2>2. Detección de Plagio Estructural (Suffix Tree Generalizado)</h2>
+            <p class="subtitle">Concatena <code>CodigoA#CodigoB$</code> para hallar la <strong>Subcadena Común Más Larga (LCS)</strong> y calcular el porcentaje de similitud.</p>
+
+            <div class="grid-2">
+                <div class="editor-box">
+                    <label for="codigoA">Código Fuente Alumno A (.cpp)</label>
+                    <textarea id="codigoA" rows="12">#include <iostream>
+using namespace std;
+
+int calcularFactorial(int numero_entrada) {
+    int resultado_parcial = 1;
+    for (int contador_ciclo = 1; contador_ciclo <= numero_entrada; ++contador_ciclo) {
+        resultado_parcial *= contador_ciclo;
+    }
+    return resultado_parcial;
+}
+
+int main() {
+    int valor_usuario = 5;
+    cout << calcularFactorial(valor_usuario) << endl;
+    return 0;
+}</textarea>
+                </div>
+
+                <div class="editor-box">
+                    <label for="codigoB">Código Fuente Alumno B (.cpp)</label>
+                    <textarea id="codigoB" rows="12">#include <iostream>
+using namespace std;
+
+// Comentario agregado para intentar ocultar plagio
+int factorial(int n) {
+    int resultado_parcial = 1;
+    for (int contador_ciclo = 1; contador_ciclo <= numero_entrada; ++contador_ciclo) {
+        resultado_parcial *= contador_ciclo;
+    }
+    return resultado_parcial;
+}
+
+int main() {
+    cout << factorial(6) << endl;
+    return 0;
+}</textarea>
+                </div>
+            </div>
+
+            <div class="actions">
+                <button id="btnAnalizarPlagio" class="btn-primary">Analizar Plagio con Suffix Tree</button>
+            </div>
+
+            <div id="resultadoPlagio" class="result-box hidden">
+                <div class="stats-row">
+                    <div class="stat-item">
+                        <span class="stat-label">Similitud Estructural</span>
+                        <span id="statSimilitud" class="stat-value highlight">0%</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Longitud LCS</span>
+                        <span id="statLCSLen" class="stat-value">0 chars</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Nodos Suffix Tree</span>
+                        <span id="statSTNodos" class="stat-value">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Tiempo Ejecución</span>
+                        <span id="statSTTiempo" class="stat-value">0.00 ms</span>
+                    </div>
+                </div>
+                <div class="lcs-preview">
+                    <strong>Fragmento Común Más Largo Detectado (Normalizado):</strong>
+                    <pre id="lcsTexto"></pre>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>Universidad Nacional de Ingeniería (UNI) - FIIS | Ingeniería de Software</p>
+        </div>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+</html>
